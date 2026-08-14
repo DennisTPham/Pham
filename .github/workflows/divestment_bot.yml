@@ -1,0 +1,32 @@
+name: Divestment Stock Alert Bot
+
+on:
+  # Lịch tự động chạy: Cứ 30 phút chạy 1 lần vào giờ hành chính (từ 8h đến 18h giờ VN, tương ứng UTC 1-11)
+  schedule:
+    - cron: '*/30 1-11 * * *'
+  
+  # Cho phép bấm nút chạy thủ công trên giao diện GitHub bất cứ lúc nào bạn muốn
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4
+
+      - name: Run crawler script
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python bot.py
